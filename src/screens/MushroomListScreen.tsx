@@ -1,9 +1,10 @@
 // src/screens/MushroomListScreen.tsx
 import React from 'react';
-import { View, Text, FlatList, TouchableOpacity, SafeAreaView, StyleSheet } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import { Mushroom } from '../types';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface MushroomListScreenProps {
   route: any;

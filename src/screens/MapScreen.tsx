@@ -5,26 +5,15 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   ActivityIndicator,
   Alert,
-  Platform,
 } from 'react-native';
 import MapView, { Marker, Region } from 'react-native-maps';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
-import { globalStyles } from '../styles/globalStyles';
-import DatabaseService from '../services/DatabaseService';
+import DatabaseService, { Identification } from '../services/DatabaseService';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-interface Identification {
-  id: number;
-  name: string;
-  scientificName: string;
-  latitude: number;
-  longitude: number;
-  timestamp: string;
-  imageUri: string;
-}
 
 export function MapScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
@@ -50,7 +39,7 @@ export function MapScreen({ navigation }: any) {
       const history = await DatabaseService.getAllIdentifications();
       // Filter only identifications with valid coordinates
       const withLocation = history.filter(
-        (item: any) => item.latitude && item.longitude
+        (item) => item.latitude && item.longitude
       );
       setIdentifications(withLocation);
     } catch (error) {
@@ -165,7 +154,7 @@ export function MapScreen({ navigation }: any) {
       >
         {identifications.map((item) => (
           <Marker
-            key={item.id}
+            key={item.id ?? item.timestamp} // fallback for optional id
             coordinate={{
               latitude: item.latitude,
               longitude: item.longitude,
