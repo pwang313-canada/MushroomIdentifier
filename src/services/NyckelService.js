@@ -57,7 +57,7 @@ const imageToBase64 = async (uri) => {
 };
 
 // 使用 Nyckel API 识别蘑菇
-export const identifyMushroomWithNyckel = async (imageUri) => {
+export const identifyMushroomWithNyckel = async (imageUri, _retried401 = false) => {
   try {
     const accessToken = await getAccessToken();
     const base64Image = await imageToBase64(imageUri);
@@ -79,11 +79,13 @@ export const identifyMushroomWithNyckel = async (imageUri) => {
       const errorText = await response.text();
       console.error('Nyckel API 错误:', response.status, errorText);
 
-      if (response.status === 401) {
+      // Retry at most once: if a fresh token still gets 401 (e.g. the
+      // function ID has no access), retrying forever hangs the app.
+      if (response.status === 401 && !_retried401) {
         console.log('Token 过期，正在刷新...');
         cachedToken = null;
         tokenExpiryTime = null;
-        return identifyMushroomWithNyckel(imageUri);
+        return identifyMushroomWithNyckel(imageUri, true);
       }
 
       throw new Error(`API 错误: ${response.status}`);

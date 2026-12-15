@@ -14,7 +14,7 @@ interface MushroomListScreenProps {
 export function MushroomListScreen({ route, navigation }: MushroomListScreenProps) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.language === 'en';
-  const { mushrooms, type, title: passedTitle } = route.params;
+  const { mushrooms = [], type, title: passedTitle } = route.params ?? {};
 
   const handleMushroomPress = (index: number) => {
     navigation.navigate('MushroomDetail', {

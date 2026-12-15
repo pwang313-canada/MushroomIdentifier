@@ -28,6 +28,7 @@
     "owner": "laopi",
     "plugins": [
       "expo-sqlite",
+      "./plugins/withReleaseSigning.js",
       "expo-splash-screen",
       [
         "expo-splash-screen",

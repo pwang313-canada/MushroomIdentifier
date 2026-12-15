@@ -1,10 +1,11 @@
+// Entry point (reconstructed 2026-11-03: the archived copy was 0 bytes,
+// so the app could not start at all).
+// gesture-handler must be imported before any navigation code runs.
+import 'react-native-gesture-handler';
 import { registerRootComponent } from 'expo';
-import '@formatjs/intl-pluralrules/polyfill';
-import '@formatjs/intl-pluralrules/locale-data/en'; // 英语
-import '@formatjs/intl-pluralrules/locale-data/zh'; // 中文
+
 import App from './App';
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
+// registerRootComponent handles the AppRegistry registration for both
+// Expo Go and standalone builds.
 registerRootComponent(App);

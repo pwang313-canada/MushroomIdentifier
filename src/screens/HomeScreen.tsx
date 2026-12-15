@@ -170,6 +170,21 @@ export default function HomeScreen({ navigation }: any) {
             </View>
           </TouchableOpacity>
 
+          {/* ✅ NEW: Finding History Button */}
+          <TouchableOpacity
+            style={[styles.menuButton, styles.historyButton]}
+            onPress={() => navigation.navigate('History')}>
+            <Text style={styles.menuIcon}>🗺️</Text>
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>
+                {currentLanguage === 'zh' ? '发现历史' : 'Finding History'}
+              </Text>
+              <Text style={styles.menuDesc}>
+                {currentLanguage === 'zh' ? '查看所有发现地点' : 'View all discovered locations'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+
           <TouchableOpacity
             style={[styles.menuButton, styles.searchButton]}
             onPress={() => navigation.navigate('Search')}>
@@ -308,6 +323,9 @@ const styles = {
   },
   cameraButton: {
     backgroundColor: '#e3f2fd',
+  },
+  historyButton: {
+    backgroundColor: '#f3e5f5', // light purple
   },
   searchButton: {
     backgroundColor: '#fff3e0',

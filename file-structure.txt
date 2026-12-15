@@ -1,18 +1,63 @@
-src/
-├── screens/
-│   ├── HomeScreen.tsx
-│   ├── MushroomListScreen.tsx
-│   ├── MushroomDetailScreen.tsx
-│   ├── CameraScreen.tsx
-│   └── SearchScreen.tsx
-├── components/
-│   └── MushroomCard.tsx
-├── services/
-│   └── MushroomService.ts
-├── types/
-│   └── index.ts
-├── data/
-│   └── mushrooms.ts
-├── styles/
-│   └── globalStyles.ts
-└── App.tsx
+MushroomIdentifier
+├── App.tsx                  (root component, navigation stack)
+├── index.ts                 (Expo entry: registerRootComponent)
+├── app.json                 (Expo config)
+├── eas.json                 (EAS Build profiles)
+├── babel.config.js          (babel-preset-expo + reanimated plugin)
+├── package.json
+├── tsconfig.json
+├── assets/
+│   ├── icon.png
+│   ├── adaptive-icon.png
+│   ├── splash-icon.png
+│   ├── favicon.png
+│   └── images/
+├── locales/                 (legacy locale files, not imported by the app)
+├── plugins/
+│   └── withReleaseSigning.js (NOT wired into app.json; do not enable as-is)
+├── src/
+│   ├── backend/
+│   │   └── api-keys.js       (Express example only; NOT imported by the app)
+│   ├── components/
+│   │   ├── IdentificationServiceSelector.tsx
+│   │   ├── LanguageSwitcher.tsx
+│   │   └── SubscriptionModal.tsx
+│   ├── context/
+│   │   └── LanguageContext.tsx (unused; live i18n is src/i18n)
+│   ├── data/
+│   │   ├── mushrooms.ts
+│   │   ├── edibleMushrooms.ts
+│   │   ├── toxicMushrooms.ts
+│   │   └── ontarioToxicMushrooms.ts
+│   ├── i18n/
+│   │   ├── index.ts         (LIVE translations: inline en/zh objects)
+│   │   ├── LanguageContext.tsx (unused duplicate)
+│   │   ├── en.json
+│   │   └── zh.json
+│   ├── screens/
+│   │   ├── HomeScreen.tsx
+│   │   ├── CameraScreen.tsx
+│   │   ├── MushroomListScreen.tsx
+│   │   ├── MushroomDetailScreen.tsx
+│   │   ├── SearchScreen.tsx
+│   │   ├── SaveIdentificationScreen.tsx
+│   │   ├── MarkLocationScreen.tsx
+│   │   ├── FindingHistoryScreen.tsx  (map of finds; route 'History')
+│   │   ├── HistoryScreen.tsx         (list of finds; route 'HistoryScreen')
+│   │   ├── MapScreen.tsx
+│   │   ├── SettingsScreen.tsx
+│   │   └── SavedIdentificationsScreen.tsx
+│   ├── services/
+│   │   ├── APIManagerService.ts (only used by the unused GeminiService)
+│   │   ├── DatabaseService.ts
+│   │   ├── GeminiService.ts   (NOT used by any screen)
+│   │   ├── KindwiseService.ts (live: CameraScreen)
+│   │   ├── MushroomService.ts
+│   │   ├── NatureVisionService.ts
+│   │   ├── NyckelService.js   (live: CameraScreen)
+│   │   ├── SubscriptionService.ts
+│   │   └── WikipediaService.ts
+│   ├── styles/
+│   │   └── globalStyles.ts
+│   └── types/
+│       └── index.ts

@@ -12,6 +12,8 @@ export interface Mushroom {
   imageUrl?: string | null;
   wikiUrl?: string;
   observationsCount?: number; // 附近观察次数
+  season?: string; // 季节 (e.g. 夏秋季)
+  habitat?: string; // 生长环境 (e.g. 针叶林和阔叶林) — free text, NOT coordinates
   location?: {
     latitude: number;
     longitude: number;

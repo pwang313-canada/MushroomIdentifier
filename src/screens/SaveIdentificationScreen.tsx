@@ -17,7 +17,7 @@ import DatabaseService from '../services/DatabaseService';
 export default function SaveIdentificationScreen({ route, navigation }: any) {
   const { t, i18n } = useTranslation();
   const currentLanguage = i18n.language;
-  const { scientificName, commonName, confidence, imageUri, latitude, longitude } = route.params;
+  const { scientificName, commonName, confidence, imageUri, latitude, longitude } = route.params ?? {};
 
   // markLocationV1: date + time are captured automatically when the save
   // form opens, and saved exactly as shown — the user never types them.

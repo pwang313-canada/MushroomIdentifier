@@ -80,7 +80,7 @@ const PlaceholderImageComponent = ({ size = 250 }: { size?: number }) => (
 export function MushroomDetailScreen({ route, navigation }: any) {
   const { t, i18n } = useTranslation();
   const isEnglish = i18n.language === 'en';
-  const { mushrooms, initialIndex, type } = route.params;
+  const { mushrooms = [], initialIndex = 0, type } = route.params ?? {};
   const flatListRef = useRef<FlatList>(null);
   const [currentIndex, setCurrentIndex] = useState(initialIndex);
   const [wikiDescriptions, setWikiDescriptions] = useState<{ [key: string]: string }>({});
@@ -93,6 +93,7 @@ export function MushroomDetailScreen({ route, navigation }: any) {
   const currentMushroom = mushrooms[currentIndex];
 
   useEffect(() => {
+    if (!currentMushroom) return;
     loadMushroomData(currentMushroom);
     preloadAdjacentImages();
   }, [currentIndex]);
@@ -358,6 +359,18 @@ export function MushroomDetailScreen({ route, navigation }: any) {
       </ScrollView>
     );
   };
+
+  // Opened without mushroom data (e.g. a link with no params):
+  // show a message instead of crashing on undefined mushroom fields.
+  if (!currentMushroom) {
+    return (
+      <SafeAreaView style={globalStyles.container}>
+        <View style={styles.headerContainer}>
+          <Text style={styles.title}>{t('status.noData')}</Text>
+        </View>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={globalStyles.container}>

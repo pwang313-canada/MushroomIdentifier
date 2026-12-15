@@ -31,7 +31,7 @@ const formatWikiUrlName = (scientificName: string): string => {
 
 const openWikipedia = async (scientificName: string) => {
   const formattedName = formatWikiUrlName(scientificName);
-  const url = `https://en.wikipedia.org/wiki/${formattedName}`;
+  const url = `https://en.wikipedia.org/wiki/${encodeURIComponent(formattedName)}`;
   await Linking.openURL(url);
 };
 
