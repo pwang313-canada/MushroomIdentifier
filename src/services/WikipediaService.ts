@@ -22,7 +22,7 @@ export interface WikipediaPageInfo {
 class WikipediaService {
   private baseUrl = 'https://en.wikipedia.org/w/api.php';
   private chineseBaseUrl = 'https://zh.wikipedia.org/w/api.php';
-  private userAgent = 'MushroomIdentifier/1.0 (https://github.com/your-repo)';
+  private userAgent = 'MushroomIdentifier/1.0';
 
   // 搜索蘑菇 - 支持中英文
   async searchMushrooms(query: string, limit: number = 20): Promise<WikipediaSearchResult[]> {

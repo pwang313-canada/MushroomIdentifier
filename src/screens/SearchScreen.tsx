@@ -7,7 +7,6 @@ import {
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
-  SafeAreaView,
   StyleSheet,
   Linking,
   Alert,
@@ -16,6 +15,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import WikipediaService, { WikipediaSearchResult } from '../services/WikipediaService';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 interface SearchScreenProps {
   navigation: any;

@@ -131,6 +131,25 @@ class DatabaseServiceClass {
     );
   }
 
+  // HistoryScreen / SettingsScreen compatibility: these screens call
+  // getIdentificationHistory / deleteIdentification / clearAllIdentifications.
+  // They were missing, which crashed both screens on open.
+  async getIdentificationHistory(): Promise<Identification[]> {
+    return this.getAllIdentifications();
+  }
+
+  async deleteIdentification(id: number | string): Promise<void> {
+    await this.ensureReady();
+    if (!this.db) throw new Error('Database not ready');
+    await this.db.runAsync(`DELETE FROM identifications WHERE id = ?`, [id]);
+  }
+
+  async clearAllIdentifications(): Promise<void> {
+    await this.ensureReady();
+    if (!this.db) throw new Error('Database not ready');
+    await this.db.runAsync(`DELETE FROM identifications`);
+  }
+
   // Keep for compatibility with CameraScreen
   async createPhotoLocationsTable(): Promise<void> {
     await this.ensureReady();

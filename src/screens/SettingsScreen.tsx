@@ -5,16 +5,15 @@ import {
   Text,
   StyleSheet,
   TouchableOpacity,
-  SafeAreaView,
   Switch,
   Alert,
   ScrollView,
   Platform,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { globalStyles } from '../styles/globalStyles';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import DatabaseService from '../services/DatabaseService';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export function SettingsScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
@@ -148,10 +147,9 @@ export function SettingsScreen({ navigation }: any) {
   const handleAbout = () => {
     Alert.alert(
       currentLanguage === 'zh' ? '关于应用' : 'About',
-      `${currentLanguage === 'zh' ? '蘑菇识别器' : 'Mushroom Identifier'} v1.0.0\n\n${
-        currentLanguage === 'zh'
-          ? '一款基于AI的蘑菇识别应用，帮助您识别各种蘑菇品种。'
-          : 'An AI-powered mushroom identification app to help you identify various mushroom species.'
+      `${currentLanguage === 'zh' ? '蘑菇识别器' : 'Mushroom Identifier'} v1.0.0\n\n${currentLanguage === 'zh'
+        ? '一款基于AI的蘑菇识别应用，帮助您识别各种蘑菇品种。'
+        : 'An AI-powered mushroom identification app to help you identify various mushroom species.'
       }`,
       [{ text: currentLanguage === 'zh' ? '确定' : 'OK' }]
     );

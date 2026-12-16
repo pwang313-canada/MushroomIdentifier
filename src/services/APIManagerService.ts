@@ -56,7 +56,7 @@ class APIManagerService {
           provider: 'google',
           model: 'gemini-2.5-pro',              // ✅ valid fallback
           apiKey: 'AIzaSyCC2W01kdo6X6YQrerCnQjtvT_VIfIrQ-4',
-          baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent',
+          baseUrl: 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent',
           dailyLimit: 20,
           usedCount: 0,
           lastResetDate: new Date().toDateString(),
@@ -79,14 +79,10 @@ class APIManagerService {
       ];
       // ============================================
 
-      // 检查是否需要重置每日计数
+      // Restore saved counts for today. Do NOT zero Google keys first:
+      // zeroing before the read below wiped the saved counts on every
+      // launch, so the daily limits never accumulated.
       for (const key of keys) {
-        if (key.provider === 'google') {
-          key.retryCount = 0;
-          key.usedCount = 0;
-          key.isActive = true;
-          await this.saveKeyData(key.id, 0, new Date().toDateString(), 0);
-        }
         const today = new Date().toDateString();
         const savedData = await this.getKeyData(key.id);
         if (savedData && savedData.lastResetDate === today) {

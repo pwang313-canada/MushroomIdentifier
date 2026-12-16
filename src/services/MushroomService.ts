@@ -95,7 +95,7 @@ static async fetchWikiDescription(scientificName: string): Promise<string> {
     const response = await fetch(actionUrl, {
       method: 'GET',
       headers: {
-        'User-Agent': 'MushroomIdentifierApp/1.0 (https://github.com/your-app; your-email@example.com)',
+        'User-Agent': 'MushroomIdentifierApp/1.0',
         'Accept': 'application/json',
       },
       signal: controller.signal,

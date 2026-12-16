@@ -1,12 +1,13 @@
 // src/screens/HomeScreen.tsx
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, SafeAreaView, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Platform } from 'react-native';
 import * as Location from 'expo-location';
 import { useTranslation } from 'react-i18next';
 import { globalStyles } from '../styles/globalStyles';
 import { MushroomService } from '../services/MushroomService';
 import { Mushroom } from '../types';
 import { LanguageSwitcher } from '../components/LanguageSwitcher';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function HomeScreen({ navigation }: any) {
   const { t, i18n } = useTranslation();
@@ -35,13 +36,19 @@ export default function HomeScreen({ navigation }: any) {
       const loc = await Location.getCurrentPositionAsync({});
       setLocation({ lat: loc.coords.latitude, lon: loc.coords.longitude });
 
-      const geocode = await Location.reverseGeocodeAsync({
-        latitude: loc.coords.latitude,
-        longitude: loc.coords.longitude,
-      });
-
-      if (geocode.length > 0) {
-        setLocationName(`${geocode[0].city || geocode[0].region || t('home.location')}`);
+      try {
+        const geocode = await Location.reverseGeocodeAsync({
+          latitude: loc.coords.latitude,
+          longitude: loc.coords.longitude,
+        });
+        if (geocode.length > 0) {
+          setLocationName(`${geocode[0].city || geocode[0].region || t('home.location')}`);
+        }
+      } catch {
+        // Android's Geocoder can return an address with no country code,
+        // which makes reverseGeocodeAsync throw. Position itself is fine,
+        // so just keep the generic label and carry on.
+        setLocationName(t('home.location'));
       }
 
       const nearby = await MushroomService.getNearbyMushrooms(loc.coords.latitude, loc.coords.longitude);
@@ -159,6 +166,21 @@ export default function HomeScreen({ navigation }: any) {
               <Text style={styles.menuTitle}>{t('home.camera')}</Text>
               <Text style={styles.menuDesc}>
                 {currentLanguage === 'zh' ? 'AI 智能识别蘑菇' : 'AI Smart Recognition'}
+              </Text>
+            </View>
+          </TouchableOpacity>
+
+          {/* ✅ NEW: Finding History Button */}
+          <TouchableOpacity
+            style={[styles.menuButton, styles.historyButton]}
+            onPress={() => navigation.navigate('History')}>
+            <Text style={styles.menuIcon}>🗺️</Text>
+            <View style={styles.menuInfo}>
+              <Text style={styles.menuTitle}>
+                {currentLanguage === 'zh' ? '发现历史' : 'Finding History'}
+              </Text>
+              <Text style={styles.menuDesc}>
+                {currentLanguage === 'zh' ? '查看所有发现地点' : 'View all discovered locations'}
               </Text>
             </View>
           </TouchableOpacity>
@@ -301,6 +323,9 @@ const styles = {
   },
   cameraButton: {
     backgroundColor: '#e3f2fd',
+  },
+  historyButton: {
+    backgroundColor: '#f3e5f5', // light purple
   },
   searchButton: {
     backgroundColor: '#fff3e0',
