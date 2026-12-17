@@ -182,13 +182,15 @@ export default function HomeScreen({ navigation }: any) {
           onPress={() => navigation.navigate('Camera')}>
           <View style={styles.primaryChip}>
             <Text style={styles.menuIcon}>📸</Text>
-            <View style={styles.menuInfo}>
-              <Text style={styles.menuTitle}>{t('home.camera')}</Text>
-              <Text style={styles.menuDesc}>
-                {currentLanguage === 'zh' ? 'AI 智能识别蘑菇' : 'AI Smart Recognition'}
-              </Text>
-            </View>
-          </TouchableOpacity>
+          </View>
+
+          <View style={styles.menuInfo}>
+            <Text style={styles.menuTitle}>{t('home.camera')}</Text>
+            <Text style={styles.menuDesc}>
+              {currentLanguage === 'zh' ? 'AI 智能识别蘑菇' : 'AI Smart Recognition'}
+            </Text>
+          </View>
+        </TouchableOpacity>
 
           {/* ✅ NEW: Finding History Button */}
           <TouchableOpacity
@@ -489,6 +491,7 @@ const styles = {
   },
   searchButton: {
     backgroundColor: '#fff3e0',
+  },
   warningBody: {
     fontSize: 15,
     lineHeight: 22,

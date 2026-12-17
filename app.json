@@ -29,6 +29,12 @@
     "plugins": [
       "expo-sqlite",
       "./plugins/withReleaseSigning.js",
+      [
+        "./plugins/withGradleJvmArgs.js",
+        {
+          "jvmArgs": "-Xmx6g -XX:MaxMetaspaceSize=2g"
+        }
+      ],
       "expo-splash-screen",
       [
         "expo-splash-screen",
