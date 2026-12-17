@@ -82,7 +82,8 @@ export function FindingHistoryScreen({ navigation }: any) {
     }
   };
 
-  // Determine map region to show all points + current location
+  // Fit the viewport to every saved spot plus the current position, so all
+  // markers are on screen at once. Deltas stay non-zero even for a single spot.
   const calculateRegion = (
     points: Identification[],
     current: { latitude: number; longitude: number } | null
@@ -113,15 +114,24 @@ export function FindingHistoryScreen({ navigation }: any) {
     const minLng = Math.min(...allLngs);
     const maxLng = Math.max(...allLngs);
 
-    const latitudeDelta = (maxLat - minLat) * 1.2;
-    const longitudeDelta = (maxLng - minLng) * 1.2;
-
     return {
       latitude: (minLat + maxLat) / 2,
       longitude: (minLng + maxLng) / 2,
-      latitudeDelta: Math.max(latitudeDelta, 0.01),
-      longitudeDelta: Math.max(longitudeDelta, 0.01),
+      latitudeDelta: Math.max((maxLat - minLat) * 1.2, 0.01),
+      longitudeDelta: Math.max((maxLng - minLng) * 1.2, 0.01),
     };
+  };
+
+  // Re-read the database and re-fit the viewport. Used on mount and every time
+  // this screen is re-focused (react-navigation re-focuses an existing stack
+  // entry instead of re-mounting it, so a spot saved after the first visit
+  // would otherwise never appear).
+  const refresh = async () => {
+    const points = await loadIdentifications();
+    const current = await getCurrentLocation();
+    if (points.length > 0 || current) {
+      setRegion(calculateRegion(points, current));
+    }
   };
 
   // Show modal with details when marker is pressed
@@ -130,18 +140,43 @@ export function FindingHistoryScreen({ navigation }: any) {
     setModalVisible(true);
   };
 
+  // Second place a spot can be added: record a find at the current location
+  // without running AI identification. GPS is passed through when available;
+  // otherwise AddFindingScreen asks the user to tap the map.
+  const handleAddFinding = () => {
+    navigation.navigate('AddFinding', {
+      latitude: currentLocation?.latitude,
+      longitude: currentLocation?.longitude,
+    });
+  };
+
   useEffect(() => {
     const init = async () => {
       setLoading(true);
-      const points = await loadIdentifications();
-      const current = await getCurrentLocation();
-      if (points.length > 0 || current) {
-        const newRegion = calculateRegion(points, current);
-        setRegion(newRegion);
-      }
+      await refresh();
       setLoading(false);
     };
     init();
+
+    // react-navigation keeps this screen mounted when the user leaves it, so
+    // coming back re-focuses it rather than re-mounting it. Only reload after
+    // an actual blur, which is when a new spot could have been saved.
+    let blurred = false;
+    const onBlur = () => {
+      blurred = true;
+    };
+    const onFocus = () => {
+      if (!blurred) return;
+      blurred = false;
+      refresh();
+    };
+    navigation.addListener('blur', onBlur);
+    navigation.addListener('focus', onFocus);
+    return () => {
+      navigation.removeListener('blur', onBlur);
+      navigation.removeListener('focus', onFocus);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (loading) {
@@ -169,7 +204,7 @@ export function FindingHistoryScreen({ navigation }: any) {
         <MapView
           provider={Platform.OS === 'android' ? PROVIDER_GOOGLE : undefined}
           style={styles.map}
-          initialRegion={region}
+          region={region}
         >
           {currentLocation && (
             <Marker
@@ -216,6 +251,19 @@ export function FindingHistoryScreen({ navigation }: any) {
           </TouchableOpacity>
         </View>
       )}
+
+      {/* Overlay action bar: record a find at the current location without
+          running AI identification. Sits above the stats pill. */}
+      <View style={styles.actionBar}>
+        <TouchableOpacity
+          style={styles.addFindingButton}
+          onPress={handleAddFinding}
+        >
+          <Text style={styles.addFindingButtonText}>
+            {currentLanguage === 'zh' ? '📍 记录发现地点' : '📍 Record Find Here'}
+          </Text>
+        </TouchableOpacity>
+      </View>
 
       {identifications.length > 0 && (
         <View style={styles.statsBar}>
@@ -326,9 +374,29 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  actionBar: {
+    position: 'absolute',
+    // Clear of the Android system navigation bar, which overlays the window.
+    bottom: 100,
+    left: 20,
+    right: 20,
+    alignItems: 'center',
+  },
+  addFindingButton: {
+    backgroundColor: 'rgba(33, 150, 243, 0.92)',
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    borderRadius: 25,
+  },
+  addFindingButtonText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
+  },
   statsBar: {
     position: 'absolute',
-    bottom: 20,
+    // Raised above the Android system navigation bar, which overlays the window.
+    bottom: 60,
     left: 20,
     right: 20,
     backgroundColor: 'rgba(0, 0, 0, 0.75)',

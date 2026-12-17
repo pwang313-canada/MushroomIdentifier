@@ -401,7 +401,9 @@ export function CameraScreen({ navigation }: CameraScreenProps) {
 const styles = StyleSheet.create({
   header: { padding: 20, alignItems: 'center', backgroundColor: '#fff', borderBottomWidth: 1, borderBottomColor: '#eee' },
   headerTitle: { fontSize: 20, fontWeight: 'bold', color: '#2c3e50' },
-  content: { padding: 20 },
+  // paddingBottom keeps the last items clear of the Android system navigation
+  // bar, which overlays the window (SafeAreaView reports a 0 bottom inset there).
+  content: { padding: 20, paddingBottom: 80 },
   buttonRow: { flexDirection: 'row', justifyContent: 'space-around', marginBottom: 20 },
   actionButton: { alignItems: 'center', padding: 20, backgroundColor: '#fff', borderRadius: 12, width: '45%', ...Platform.select({ ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1 }, android: { elevation: 3 } }) },
   actionIcon: { fontSize: 40 },

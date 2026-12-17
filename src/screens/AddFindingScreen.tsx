@@ -126,6 +126,25 @@ export function AddFindingScreen({ route, navigation }: any) {
     }
   };
 
+  // Pick a photo taken earlier, for a find being recorded after the fact.
+  const pickPhoto = async () => {
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== 'granted') {
+      Alert.alert(
+        zh ? '权限要求' : 'Permission Required',
+        zh ? '需要相册权限才能选择图片' : 'Gallery permission is required to select a photo'
+      );
+      return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0].uri) {
+      setPhotoUri(result.assets[0].uri);
+    }
+  };
+
   const handleSave = async () => {
     if (!pin) {
       Alert.alert(
@@ -203,18 +222,10 @@ export function AddFindingScreen({ route, navigation }: any) {
         </Text>
 
         <View style={styles.buttonRow}>
-          <TouchableOpacity
-            style={[styles.button, styles.gpsButton]}
-            onPress={useCurrentLocation}
-            disabled={locating}
-          >
-            {locating ? (
-              <ActivityIndicator color="#4caf50" />
-            ) : (
-              <Text style={styles.gpsButtonText}>
-                {zh ? '📍 我的位置' : '📍 My Location'}
-              </Text>
-            )}
+          <TouchableOpacity style={[styles.button, styles.galleryButton]} onPress={pickPhoto}>
+            <Text style={styles.galleryButtonText}>
+              {zh ? '🖼️ 从相册选择' : '🖼️ Select from Gallery'}
+            </Text>
           </TouchableOpacity>
           <TouchableOpacity style={[styles.button, styles.photoButton]} onPress={takePhoto}>
             <Text style={styles.photoButtonText}>
@@ -304,7 +315,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   formContent: {
-    paddingBottom: 24,
+    // Keeps the Save button clear of the Android system navigation bar.
+    paddingBottom: 80,
   },
   hint: {
     fontSize: 14,
@@ -330,10 +342,10 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
   },
-  gpsButton: {
+  galleryButton: {
     backgroundColor: '#e8f5e9',
   },
-  gpsButtonText: {
+  galleryButtonText: {
     color: '#4caf50',
     fontSize: 16,
     fontWeight: '700',

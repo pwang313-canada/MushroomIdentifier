@@ -125,7 +125,6 @@ export function MarkLocationScreen({ route, navigation }: any) {
       <MapView
         style={styles.map}
         region={region}
-        onRegionChangeComplete={setRegion}
         onPress={handleMapPress}
         showsUserLocation={true}
         showsMyLocationButton={false}

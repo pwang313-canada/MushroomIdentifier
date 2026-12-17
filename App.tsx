@@ -17,6 +17,7 @@ import { SearchScreen } from './src/screens/SearchScreen';
 import SaveIdentificationScreen from './src/screens/SaveIdentificationScreen';
 import { MarkLocationScreen } from './src/screens/MarkLocationScreen';
 import { FindingHistoryScreen } from './src/screens/FindingHistoryScreen';
+import { AddFindingScreen } from './src/screens/AddFindingScreen';
 import { HistoryScreen } from './src/screens/HistoryScreen';
 import { MapScreen } from './src/screens/MapScreen';
 import { SettingsScreen } from './src/screens/SettingsScreen';
@@ -47,6 +48,7 @@ export default function App() {
           */}
           <Stack.Screen name="History" component={FindingHistoryScreen} />
           <Stack.Screen name="FindingHistory" component={FindingHistoryScreen} />
+          <Stack.Screen name="AddFinding" component={AddFindingScreen} />
           <Stack.Screen name="HistoryScreen" component={HistoryScreen} />
           <Stack.Screen name="Map" component={MapScreen} />
           <Stack.Screen name="Settings" component={SettingsScreen} />
