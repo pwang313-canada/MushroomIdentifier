@@ -102,6 +102,7 @@ export default function HomeScreen({ navigation }: any) {
 
   return (
     <SafeAreaView style={globalStyles.container}>
+      {/* ---------- Header band: app title left, language switch right ---------- */}
       <View style={styles.header}>
         <Text style={styles.appTitle}>{t('app.name')}</Text>
         <View style={styles.languageContainer}>
@@ -109,8 +110,12 @@ export default function HomeScreen({ navigation }: any) {
         </View>
       </View>
 
+      {/* ---------- Status card: current location + how many were found ---------- */}
       <View style={styles.locationCard}>
-        <Text style={styles.locationIcon}>📍</Text>
+        <View style={styles.locationIconChip}>
+          <Text style={styles.locationIcon}>📍</Text>
+        </View>
+
         <View style={styles.locationInfo}>
           <Text style={styles.locationLabel}>{t('home.location')}</Text>
           <Text style={styles.locationName}>{locationName}</Text>
@@ -120,19 +125,27 @@ export default function HomeScreen({ navigation }: any) {
             </Text>
           )}
         </View>
+
         <TouchableOpacity onPress={getLocationAndLoadMushrooms} style={styles.refreshButton}>
           <Text style={styles.refreshIcon}>🔄</Text>
         </TouchableOpacity>
-        {loading && <ActivityIndicator size="small" />}
+
+        {loading && <ActivityIndicator size="small" style={styles.activityIndicator} />}
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false}>
-        <View style={styles.mainMenu}>
+      <ScrollView
+        style={styles.menuScroll}
+        contentContainerStyle={styles.menuContent}
+        showsVerticalScrollIndicator={false}>
+        {/* ---- Secondary actions: browse the mushrooms found nearby ---- */}
+        <View style={styles.browseCard}>
           <TouchableOpacity
-            style={[styles.menuButton, styles.edibleButton]}
+            style={styles.menuRow}
             onPress={handleViewEdibleMushrooms}
             disabled={loading}>
-            <Text style={styles.menuIcon}>🍽️</Text>
+            <View style={[styles.rowChip, styles.edibleChip]}>
+              <Text style={styles.menuIcon}>🍽️</Text>
+            </View>
             <View style={styles.menuInfo}>
               <Text style={styles.menuTitle}>{t('home.edible')}</Text>
               <Text style={styles.menuDesc}>
@@ -143,11 +156,15 @@ export default function HomeScreen({ navigation }: any) {
             </View>
           </TouchableOpacity>
 
+          <View style={styles.rowDivider} />
+
           <TouchableOpacity
-            style={[styles.menuButton, styles.toxicButton]}
+            style={styles.menuRow}
             onPress={handleViewToxicMushrooms}
             disabled={loading}>
-            <Text style={styles.menuIcon}>☠️</Text>
+            <View style={[styles.rowChip, styles.toxicChip]}>
+              <Text style={styles.menuIcon}>☠️</Text>
+            </View>
             <View style={styles.menuInfo}>
               <Text style={styles.menuTitle}>{t('home.toxic')}</Text>
               <Text style={styles.menuDesc}>
@@ -157,10 +174,13 @@ export default function HomeScreen({ navigation }: any) {
               </Text>
             </View>
           </TouchableOpacity>
+        </View>
 
-          <TouchableOpacity
-            style={[styles.menuButton, styles.cameraButton]}
-            onPress={() => navigation.navigate('Camera')}>
+        {/* ---- Primary action: identify a mushroom with the camera ---- */}
+        <TouchableOpacity
+          style={[styles.menuButton, styles.cameraCard]}
+          onPress={() => navigation.navigate('Camera')}>
+          <View style={styles.primaryChip}>
             <Text style={styles.menuIcon}>📸</Text>
             <View style={styles.menuInfo}>
               <Text style={styles.menuTitle}>{t('home.camera')}</Text>
@@ -185,36 +205,46 @@ export default function HomeScreen({ navigation }: any) {
             </View>
           </TouchableOpacity>
 
-          <TouchableOpacity
-            style={[styles.menuButton, styles.searchButton]}
-            onPress={() => navigation.navigate('Search')}>
+        {/* ---- Secondary action: search the catalogue by name ---- */}
+        <TouchableOpacity
+          style={styles.menuButton}
+          onPress={() => navigation.navigate('Search')}>
+          <View style={[styles.rowChip, styles.searchChip]}>
             <Text style={styles.menuIcon}>🔍</Text>
-            <View style={styles.menuInfo}>
-              <Text style={styles.menuTitle}>{t('home.search')}</Text>
-              <Text style={styles.menuDesc}>
-                {currentLanguage === 'zh' ? '按名称搜索' : 'Search by name'}
-              </Text>
-            </View>
-          </TouchableOpacity>
-        </View>
+          </View>
+          <View style={styles.menuInfo}>
+            <Text style={styles.menuTitle}>{t('home.search')}</Text>
+            <Text style={styles.menuDesc}>
+              {currentLanguage === 'zh' ? '按名称搜索' : 'Search by name'}
+            </Text>
+          </View>
+        </TouchableOpacity>
 
-        <View style={globalStyles.warningBox}>
-          <Text style={globalStyles.warningText}>{t('home.warning')}</Text>
-          <Text style={globalStyles.warningSubtext}>{t('home.warningText')}</Text>
+        {/* ---- Safety notice ---- */}
+        <View style={[globalStyles.warningBox, styles.warningCard]}>
+          <Text style={[globalStyles.warningText, styles.warningTitle]}>{t('home.warning')}</Text>
+          <Text style={[globalStyles.warningSubtext, styles.warningBody]}>
+            {t('home.warningText')}
+          </Text>
         </View>
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+// Layout scale: 4 / 8 / 12 / 16 / 24 — screen gutter 16
+// Type scale:   24 title | 16 section header | 15 body (hierarchy by weight + colour)
 const styles = {
+  // ===== Navigation header band (SafeAreaView keeps it clear of notch / status bar) =====
   header: {
-    flexDirection: 'column' as const,
+    flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    justifyContent: 'center' as const,
+    justifyContent: 'space-between' as const,
     backgroundColor: '#fff',
-    paddingTop: 30,
-    paddingBottom: 5,
+    paddingTop: 24,
+    paddingBottom: 16,
+    paddingHorizontal: 16,
+    minHeight: 72,
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
   },
@@ -222,43 +252,58 @@ const styles = {
     fontSize: 24,
     fontWeight: 'bold' as const,
     color: '#2c3e50',
-    textAlign: 'center' as const,
-    marginBottom: 12,
+    flex: 1,
+    paddingRight: 16,
   },
   languageContainer: {
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
+    flexShrink: 0,
   },
+
+  // ===== Status card: where you are, what was found, refresh =====
   locationCard: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
     backgroundColor: '#fff',
-    margin: 20,
-    padding: 15,
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 16,
     borderRadius: 12,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
-        shadowOpacity: 0.1,
+        shadowOpacity: 0.08,
         shadowRadius: 4,
       },
       android: {
-        elevation: 3,
+        elevation: 2,
       },
     }),
   },
+  locationIconChip: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#f5f5f5',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexShrink: 0,
+    marginRight: 16,
+  },
   locationIcon: {
-    fontSize: 30,
-    marginRight: 12,
+    fontSize: 22,
   },
   locationInfo: {
     flex: 1,
   },
   locationLabel: {
-    fontSize: 12,
+    fontSize: 15,
     color: '#666',
-    marginBottom: 2,
+    marginBottom: 4,
   },
   locationName: {
     fontSize: 16,
@@ -266,44 +311,152 @@ const styles = {
     color: '#2c3e50',
   },
   nearbyCount: {
-    fontSize: 12,
+    fontSize: 15,
     color: '#4caf50',
-    marginTop: 4,
+    marginTop: 8,
   },
   refreshButton: {
-    padding: 8,
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#f5f5f5',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexShrink: 0,
+    marginLeft: 12,
   },
   refreshIcon: {
-    fontSize: 20,
+    fontSize: 22,
   },
-  mainMenu: {
-    paddingHorizontal: 20,
-    gap: 12,
+  activityIndicator: {
+    marginLeft: 12,
+    flexShrink: 0,
+  },
+
+  // ===== Action list: cards separated by 16, everything left-aligned =====
+  menuScroll: {
+    flex: 1,
+  },
+  menuContent: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
   },
   menuButton: {
     flexDirection: 'row' as const,
     alignItems: 'center' as const,
-    padding: 16,
+    minHeight: 56,
     borderRadius: 12,
     backgroundColor: '#fff',
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingLeft: 16,
+    paddingRight: 16,
+    marginBottom: 16,
     ...Platform.select({
       ios: {
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 1 },
-        shadowOpacity: 0.05,
-        shadowRadius: 2,
+        shadowOpacity: 0.06,
+        shadowRadius: 3,
       },
       android: {
         elevation: 1,
       },
     }),
   },
-  menuInfo: {
-    flex: 1,
+  browseCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    marginBottom: 16,
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 1 },
+        shadowOpacity: 0.06,
+        shadowRadius: 3,
+      },
+      android: {
+        elevation: 1,
+      },
+    }),
+  },
+  menuRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    minHeight: 56,
+    paddingTop: 12,
+    paddingBottom: 12,
+    paddingLeft: 16,
+    paddingRight: 16,
+  },
+  rowDivider: {
+    height: 1,
+    backgroundColor: '#e0e0e0',
+  },
+  rowChip: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexShrink: 0,
+    marginRight: 16,
+  },
+  edibleChip: {
+    backgroundColor: '#e8f5e9',
+  },
+  toxicChip: {
+    backgroundColor: '#ffebee',
+  },
+  searchChip: {
+    backgroundColor: '#fff3e0',
+  },
+  cameraCard: {
+    minHeight: 72,
+    paddingTop: 16,
+    paddingBottom: 16,
+    paddingLeft: 12,
+    paddingRight: 16,
+    borderLeftWidth: 4,
+    borderLeftColor: '#4caf50',
+    ...Platform.select({
+      ios: {
+        shadowColor: '#000',
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.12,
+        shadowRadius: 6,
+      },
+      android: {
+        elevation: 3,
+      },
+    }),
+  },
+  primaryChip: {
+    width: 48,
+    height: 48,
+    borderRadius: 12,
+    backgroundColor: '#4caf50',
+    alignItems: 'center' as const,
+    justifyContent: 'center' as const,
+    flexShrink: 0,
+    marginRight: 16,
+  },
+  chevron: {
+    width: 10,
+    height: 10,
+    borderTopWidth: 2,
+    borderRightWidth: 2,
+    borderStyle: 'solid' as const,
+    borderColor: '#4caf50',
     marginLeft: 12,
+    flexShrink: 0,
+    transform: [{ rotate: '45deg' }],
   },
   menuIcon: {
-    fontSize: 32,
+    fontSize: 24,
+  },
+  menuInfo: {
+    flex: 1,
   },
   menuTitle: {
     fontSize: 16,
@@ -311,23 +464,33 @@ const styles = {
     color: '#2c3e50',
   },
   menuDesc: {
-    fontSize: 12,
+    fontSize: 15,
     color: '#666',
-    marginTop: 2,
+    marginTop: 4,
   },
-  edibleButton: {
-    backgroundColor: '#e8f5e9',
+  primaryDesc: {
+    color: '#2c3e50',
   },
-  toxicButton: {
-    backgroundColor: '#ffebee',
+
+  // ===== Safety notice: global warningBox re-skinned onto the new scale =====
+  warningCard: {
+    margin: 0,
+    padding: 16,
+    borderRadius: 12,
+    borderLeftWidth: 4,
+    borderLeftColor: '#ff9800',
   },
-  cameraButton: {
-    backgroundColor: '#e3f2fd',
+  warningTitle: {
+    fontSize: 16,
+    marginBottom: 8,
   },
   historyButton: {
     backgroundColor: '#f3e5f5', // light purple
   },
   searchButton: {
     backgroundColor: '#fff3e0',
+  warningBody: {
+    fontSize: 15,
+    lineHeight: 22,
   },
 };
