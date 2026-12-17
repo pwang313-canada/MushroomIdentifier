@@ -37,7 +37,7 @@
       [
         "./plugins/withGradleJvmArgs.js",
         {
-          "jvmArgs": "-Xmx6g -XX:MaxMetaspaceSize=2g"
+          "jvmArgs": "-Xmx6g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError --enable-native-access=ALL-UNNAMED"
         }
       ],
       "expo-splash-screen",

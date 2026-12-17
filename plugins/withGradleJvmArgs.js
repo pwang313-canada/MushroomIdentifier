@@ -17,7 +17,13 @@ const { withGradleProperties } = require("@expo/config-plugins");
 
 const DEFAULTS = {
   // Heap for the Gradle daemon + its Kotlin/Groovy workers.
-  jvmArgs: "-Xmx6g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError",
+  // --enable-native-access=ALL-UNNAMED is required because the Gradle daemon JVM is
+  // Java 25 (see android/gradle/gradle-daemon-jvm.properties): JDK 24+ prints
+  // "WARNING: A restricted method in java.lang.System has been called" to stderr, and
+  // AGP's prefab step scrapes that output and fails
+  // :<pkg>:configureCMakeRelWithDebInfo[<arch>] with IllegalStateException.
+  jvmArgs:
+    "-Xmx6g -XX:MaxMetaspaceSize=2g -XX:+HeapDumpOnOutOfMemoryError --enable-native-access=ALL-UNNAMED",
   // Optional: cap Gradle worker JVMs so parallel workers do not multiply memory use.
   workersMax: null,
 };
