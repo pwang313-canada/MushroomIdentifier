@@ -14,6 +14,11 @@
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#ffffff"
       },
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCclSlClUzEFUwwrxWUcq7SEMmnrZs2Wkc"
+        }
+      },
       "predictiveBackGestureEnabled": false,
       "package": "org.cakk.mushroomidentifier"
     },
